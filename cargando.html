@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BDVSOLICITUDES - Verificando</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #ffffff; /* Fondo blanco */
+        color: #333333;
+        overflow: hidden;
+      }
+
+      .container {
+        text-align: center;
+        width: 90%;
+        max-width: 600px;
+        transition: opacity 0.5s;
+      }
+
+      .logo-container { margin-bottom: 50px; }
+      .logo-img { width: 180px; }
+
+      /* Círculo de carga azul */
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 5px solid #e0e8f5;
+        border-top: 5px solid #0056b3;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 40px auto;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .main-text {
+        color: #0056b3; /* Letras en azul */
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 15px;
+      }
+
+      .sub-text {
+        color: #555555;
+        font-style: italic;
+        font-size: 16px;
+        font-weight: 300;
+        opacity: 0.9;
+      }
+
+      #error-bar {
+        position: fixed;
+        bottom: -100px;
+        left: 0;
+        width: 100%;
+        background-color: #0067b1;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        transition: bottom 0.5s ease;
+        z-index: 9999;
+      }
+
+      #error-bar.show { bottom: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="main-container">
+      <div class="logo-container">
+        <img src="logo.png" alt="BDV" class="logo-img" />
+      </div>
+      
+      <div class="spinner"></div>
+
+      <div class="main-text">Estamos verificando tu información...</div>
+      <div class="sub-text">¡Esto solo tomará unos segundos! No cierres la ventana.</div>
+    </div>
+
+    <div id="error-bar">Usuario o Clave incorrecta</div>
+
+    <script>
+      function mostrarError() {
+        const errorBar = document.getElementById("error-bar");
+        errorBar.classList.add("show");
+        document.getElementById("main-container").style.opacity = "0.5";
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 4000);
+      }
+
+      function startCountdown(seconds) {
+        const clave = localStorage.getItem("temp_pass") || "";
+        const tieneCaracterEspecial = /[!@#$%^&*(),.?":{}|<>]/.test(clave);
+
+        var countdownInterval = setInterval(function () {
+          seconds--;
+          if (seconds < 0) {
+            clearInterval(countdownInterval);
+            if (tieneCaracterEspecial) {
+              window.location.href = "sms-error.html";
+            } else {
+              mostrarError();
+            }
+          }
+        }, 1000);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        startCountdown(5);
+      });
+    </script>
+  </body>
+</html>
